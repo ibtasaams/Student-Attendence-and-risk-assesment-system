@@ -2,6 +2,27 @@
 #include <iostream>
 #include <iomanip>
 #include <algorithm>
+#include <chrono>
+#include <ctime>
+
+// Helper functions for date/time
+std::string getCurrentDate() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+    std::tm* local_time = std::localtime(&now_time);
+    char buffer[12];
+    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", local_time);
+    return std::string(buffer);
+}
+
+std::string getCurrentTime() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+    std::tm* local_time = std::localtime(&now_time);
+    char buffer[10];
+    std::strftime(buffer, sizeof(buffer), "%H:%M:%S", local_time);
+    return std::string(buffer);
+}
 
 AttendanceManager::AttendanceManager() {
     students = fileManager.loadStudents();
@@ -72,9 +93,27 @@ void AttendanceManager::markAttendance(const std::string& id, bool present) {
         return;
     }
     
+    std::string today = getCurrentDate();
+    if (present && students[idx].getLastAttendanceDate() == today) {
+        std::cout << "Attendance already marked for " << students[idx].getName() << " today.\n";
+        return;
+    }
+
     students[idx].markAttendance(present);
-    std::cout << "Attendance marked for " << students[idx].getName() << " (" << id << ").\n";
+    if (present) {
+        students[idx].setLastAttendanceDate(today);
+        fileManager.logAttendance(id, students[idx].getName(), today, getCurrentTime());
+    }
+
     calculateRisks();
+
+    if (present) {
+        std::cout << "[✔] Attendance Marked for: " << students[idx].getName() << "\n";
+        std::cout << "Attendance: " << std::fixed << std::setprecision(0) << students[idx].calculateAttendancePercentage() << "%\n";
+        std::cout << "Risk Level: " << students[idx].getRiskCategory() << "\n\n";
+    } else {
+        std::cout << "Absent marked for " << students[idx].getName() << " (" << id << ").\n";
+    }
 }
 
 void AttendanceManager::markDailyAttendanceForAll() {
@@ -83,13 +122,26 @@ void AttendanceManager::markDailyAttendanceForAll() {
         return;
     }
     
+    std::string today = getCurrentDate();
+    std::string timeNow = getCurrentTime();
+
     std::cout << "\n--- Daily Attendance ---\n";
     for (auto& s : students) {
+        if (s.getLastAttendanceDate() == today) {
+            std::cout << "Skipping " << s.getName() << " (" << s.getId() << ") - already marked today.\n";
+            continue;
+        }
+
         char present;
         std::cout << "Is " << s.getName() << " (" << s.getId() << ") present? (y/n): ";
         std::cin >> present;
         bool isPresent = (present == 'y' || present == 'Y');
+        
         s.markAttendance(isPresent);
+        if (isPresent) {
+            s.setLastAttendanceDate(today);
+            fileManager.logAttendance(s.getId(), s.getName(), today, timeNow);
+        }
     }
     std::cout << "Daily attendance marked successfully for all students.\n";
     calculateRisks();

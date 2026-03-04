@@ -23,7 +23,7 @@ bool FileManager::saveStudents(const std::vector<Student>& students) {
     }
 
     // Write header
-    outFile << "ID,Name,Department,Semester,TotalClasses,AttendedClasses,ConsecutiveAbsences,RiskScore,RiskCategory\n";
+    outFile << "ID,Name,Department,Semester,TotalClasses,AttendedClasses,ConsecutiveAbsences,RiskScore,RiskCategory,LastAttendanceDate\n";
 
     for (const auto& student : students) {
         outFile << student.getId() << ","
@@ -34,7 +34,8 @@ bool FileManager::saveStudents(const std::vector<Student>& students) {
                 << student.getAttendedClasses() << ","
                 << student.getConsecutiveAbsences() << ","
                 << student.getRiskScore() << ","
-                << student.getRiskCategory() << "\n";
+                << student.getRiskCategory() << ","
+                << student.getLastAttendanceDate() << "\n";
     }
 
     outFile.close();
@@ -60,7 +61,7 @@ std::vector<Student> FileManager::loadStudents() {
         std::stringstream ss(line);
         std::string item;
         
-        std::string id, name, dept, semStr, totalStr, attendedStr, consStr, scoreStr, category;
+        std::string id, name, dept, semStr, totalStr, attendedStr, consStr, scoreStr, category, lastDate;
         
         std::getline(ss, id, ',');
         std::getline(ss, name, ',');
@@ -71,6 +72,7 @@ std::vector<Student> FileManager::loadStudents() {
         std::getline(ss, consStr, ',');
         std::getline(ss, scoreStr, ',');
         std::getline(ss, category, ',');
+        std::getline(ss, lastDate, ',');
 
         try {
             int sem = std::stoi(semStr);
@@ -83,6 +85,7 @@ std::vector<Student> FileManager::loadStudents() {
             s.setConsecutiveAbsences(cons);
             s.setRiskScore(score);
             s.setRiskCategory(category);
+            s.setLastAttendanceDate(lastDate);
             students.push_back(s);
         } catch (const std::exception& e) {
             std::cerr << "Error parsing line: " << line << " (" << e.what() << ")\n";
@@ -125,4 +128,23 @@ bool FileManager::loadConfig(double& attendanceWeight, double& missedWeight, dou
         }
     }
     return true;
+}
+
+void FileManager::logAttendance(const std::string& studentId, const std::string& studentName, const std::string& date, const std::string& time) {
+    std::string logPath = "data/attendance.csv";
+    std::ofstream outFile(logPath, std::ios::app);
+    if (!outFile.is_open()) {
+        std::cerr << "Error writing to attendance log: " << logPath << std::endl;
+        return;
+    }
+    
+    // Write header if empty
+    std::ifstream inFile(logPath);
+    if (inFile.peek() == std::ifstream::traits_type::eof()) {
+        outFile << "Date,Time,StudentID,StudentName\n";
+    }
+    inFile.close();
+    
+    outFile << date << "," << time << "," << studentId << "," << studentName << "\n";
+    outFile.close();
 }

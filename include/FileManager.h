@@ -23,6 +23,8 @@ public:
     
     // Ensure directories exist
     void initializeDirectories();
+
+    void logAttendance(const std::string& studentId, const std::string& studentName, const std::string& date, const std::string& time);
 };
 
 #endif // FILEMANAGER_H

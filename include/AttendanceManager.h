@@ -22,6 +22,14 @@ public:
     void addStudent(const std::string& id, const std::string& name, const std::string& dept, int sem);
     void updateStudent(const std::string& id, const std::string& name, const std::string& dept, int sem);
     void searchStudent(const std::string& id) const;
+    const std::vector<Student>& getStudents() const { return students; }
+    Student* getStudentById(const std::string& id) { 
+        for (auto& s : students) {
+            if (s.getId() == id) return &s;
+        }
+        return nullptr;
+    }
+
     void markAttendance(const std::string& id, bool present);
     void markDailyAttendanceForAll(); // Interactively mark for all
     

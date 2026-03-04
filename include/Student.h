@@ -15,6 +15,7 @@ private:
     int consecutiveAbsences;
     double riskScore;
     std::string riskCategory;
+    std::string lastAttendanceDate;
 
 public:
     Student(std::string id, std::string name, std::string dept, int sem, int total = 0, int attended = 0);
@@ -29,6 +30,7 @@ public:
     int getConsecutiveAbsences() const;
     double getRiskScore() const;
     std::string getRiskCategory() const;
+    std::string getLastAttendanceDate() const;
 
     // Setters
     void setName(const std::string& n);
@@ -39,6 +41,7 @@ public:
     void setConsecutiveAbsences(int cons);
     void setRiskScore(double score);
     void setRiskCategory(const std::string& category);
+    void setLastAttendanceDate(const std::string& date);
 
     // Business Logic
     void markAttendance(bool present);

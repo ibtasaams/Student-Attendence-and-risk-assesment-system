@@ -2,7 +2,7 @@
 #include <iomanip>
 
 Student::Student(std::string id, std::string name, std::string dept, int sem, int total, int attended)
-    : id(id), name(name), department(dept), semester(sem), totalClasses(total), attendedClasses(attended), consecutiveAbsences(0), riskScore(0.0), riskCategory("Safe") {}
+    : id(id), name(name), department(dept), semester(sem), totalClasses(total), attendedClasses(attended), consecutiveAbsences(0), riskScore(0.0), riskCategory("Safe"), lastAttendanceDate("") {}
 
 std::string Student::getId() const { return id; }
 std::string Student::getName() const { return name; }
@@ -13,6 +13,7 @@ int Student::getAttendedClasses() const { return attendedClasses; }
 int Student::getConsecutiveAbsences() const { return consecutiveAbsences; }
 double Student::getRiskScore() const { return riskScore; }
 std::string Student::getRiskCategory() const { return riskCategory; }
+std::string Student::getLastAttendanceDate() const { return lastAttendanceDate; }
 
 void Student::setName(const std::string& n) { name = n; }
 void Student::setDepartment(const std::string& dept) { department = dept; }
@@ -22,6 +23,7 @@ void Student::setAttendedClasses(int attended) { attendedClasses = attended; }
 void Student::setConsecutiveAbsences(int cons) { consecutiveAbsences = cons; }
 void Student::setRiskScore(double score) { riskScore = score; }
 void Student::setRiskCategory(const std::string& category) { riskCategory = category; }
+void Student::setLastAttendanceDate(const std::string& date) { lastAttendanceDate = date; }
 
 void Student::markAttendance(bool present) {
     totalClasses++;
